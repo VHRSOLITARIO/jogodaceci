@@ -1,0 +1,184 @@
+
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jogo da Memória da Tiana</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #a1ffce, #faffd1);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        h1 {
+            margin-bottom: 30px;
+            color: #2b2b2b;
+            font-size: 2.5rem;
+            text-shadow: 1px 1px 2px #ffffff;
+        }
+
+        .game-board {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            gap: 15px;
+            max-width: 450px;
+            width: 100%;
+        }
+
+        .card {
+            width: 100px;
+            height: 100px;
+            perspective: 1000px;
+            cursor: pointer;
+        }
+
+        .card-inner {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.6s;
+        }
+
+        .card.flipped .card-inner {
+            transform: rotateY(180deg);
+        }
+
+        .card-front,
+        .card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 12px;
+            backface-visibility: hidden;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .card-front {
+            transform: rotateY(180deg);
+            background-color: white;
+        }
+
+        .card-front img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 12px;
+        }
+
+        .card-back {
+            background-color: #4ddfa3;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .card-back::after {
+            content: "👑";
+            font-size: 2rem;
+            color: white;
+        }
+
+        @media (max-width: 400px) {
+            .card {
+                width: 80px;
+                height: 80px;
+            }
+
+            .game-board {
+                max-width: 350px;
+            }
+        }
+    </style>
+</head>
+<body>
+    </h1>𝐉𝐨𝐠𝐨 𝐝𝐚 𝐌𝐞𝐦𝐨𝐫𝐢𝐚 𝐝𝐚 𝐓𝐢𝐚𝐧𝐚</h1>
+    <div class="game-board" id="gameBoard"></div>
+
+    <script>
+        const images = [
+            "tiana1.jpg",
+            "tiana2.png",
+            "tiana3.jpg",
+            "tiana4.jpg"
+        ];
+
+        const cards = [...images, ...images].sort(() => Math.random() - 0.5);
+        const gameBoard = document.getElementById('gameBoard');
+
+        let firstCard = null;
+        let secondCard = null;
+        let lockBoard = false;
+        let matchedPairs = 0;
+
+        function checkEndGame() {
+            if (matchedPairs === images.length) {
+                setTimeout(() => {
+                    alert("Parabéns! Você concluiu o jogo da memória da Tiana! 🏆");
+                }, 300);
+            }
+        }
+
+        cards.forEach((imgSrc) => {
+            const card = document.createElement('div');
+            card.classList.add('card');
+
+            card.innerHTML = `
+                <div class="card-inner">
+                    <div class="card-front">
+                        <img src="${imgSrc}" alt="">
+                    </div>
+                    <div class="card-back"></div>
+                </div>
+            `;
+
+            card.addEventListener('click', () => {
+                if (lockBoard || card.classList.contains('flipped')) return;
+
+                card.classList.add('flipped');
+
+                if (!firstCard) {
+                    firstCard = card;
+                    return;
+                }
+
+                secondCard = card;
+                lockBoard = true;
+
+                const img1 = firstCard.querySelector('img').src;
+                const img2 = secondCard.querySelector('img').src;
+
+                if (img1 === img2) {
+                    matchedPairs++;
+                    firstCard = null;
+                    secondCard = null;
+                    lockBoard = false;
+                    checkEndGame();
+                } else {
+                    setTimeout(() => {
+                        firstCard.classList.remove('flipped');
+                        secondCard.classList.remove('flipped');
+                        firstCard = null;
+                        secondCard = null;
+                        lockBoard = false;
+                    }, 800);
+                }
+            });
+
+            gameBoard.appendChild(card);
+        });
+    </script>
+</body>
+</html>
